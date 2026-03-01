@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local dev data
+/data/devdb.json
+
+# clerk configuration (can include secrets)
+/.clerk/

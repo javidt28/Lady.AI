@@ -1,4 +1,10 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is Lady.AI — a scalable career dashboard product built on Next.js.
+
+## Current status
+- Modern UI shell + dashboard
+- Live CRUD API routes for leads/applications
+- Dev data persistence in `data/devdb.json`
+- Prisma schema prepared for Postgres multi-tenant migration
 
 ## Getting Started
 

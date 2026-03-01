@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  externalId   String      @unique
+  email        String      @unique
+  name         String?
+  createdAt    DateTime    @default(now())
+  memberships  Membership[]
+}
+
+model Workspace {
+  id           String         @id @default(cuid())
+  name         String
+  slug         String         @unique
+  createdAt    DateTime       @default(now())
+  memberships  Membership[]
+  leads        Lead[]
+  applications Application[]
+  resumes      Resume[]
+  coverLetters CoverLetter[]
+}
+
+model Membership {
+  id          String    @id @default(cuid())
+  role        Role      @default(MEMBER)
+  userId      String
+  workspaceId String
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+}
+
+model Lead {
+  id          String      @id @default(cuid())
+  workspaceId String
+  company     String
+  role        String
+  priority    Priority    @default(MEDIUM)
+  fitScore    Int?
+  status      LeadStatus  @default(NEW)
+  url         String?
+  createdAt   DateTime    @default(now())
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model Application {
+  id          String              @id @default(cuid())
+  workspaceId String
+  company     String
+  role        String
+  status      ApplicationStatus   @default(APPLIED)
+  notes       String?
+  appliedAt   DateTime            @default(now())
+  workspace   Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum LeadStatus {
+  NEW
+  SHORTLISTED
+  APPLIED
+  SCREEN
+  INTERVIEW
+  OFFER
+  REJECTED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SCREEN
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+model Resume {
+  id          String       @id @default(cuid())
+  workspaceId String
+  name        String
+  targetRole  String?
+  status      AssetStatus  @default(DRAFT)
+  content     String?
+  updatedAt   DateTime     @updatedAt
+  createdAt   DateTime     @default(now())
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model CoverLetter {
+  id          String       @id @default(cuid())
+  workspaceId String
+  company     String
+  role        String
+  status      AssetStatus  @default(DRAFT)
+  content     String?
+  updatedAt   DateTime     @updatedAt
+  createdAt   DateTime     @default(now())
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+enum AssetStatus {
+  DRAFT
+  READY
+  SENT
+}
